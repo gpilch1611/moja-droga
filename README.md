@@ -12,17 +12,23 @@ Notatnik drogi w islamie + nauka angielskiego B1-B2 + przygotowania do wesela (W
 - js/islam-data.js — dane islamu + slownik i18n (IS, klucze pl/en)
 - js/islam.js — silnik godzin modlitw, render sekcji islam
 - js/eng-data.js, js/eng.js — tematy B1/B2 i render sekcji angielskiej
+- js/wedding.js — notatnik weselny (wedding)
+- js/bhs-data.js, js/bhs.js — Bahasa Indonesia: łamańce językowe, pantun, idiomy + mowa id-ID
 - js/progress.js — aktywnosc, seria, kamienie milowe, profil, konfetti, animacje
 - js/features.js — cel dzienny, przypomnienia, wake lock, kopiowanie, udostepnianie, kopie, strefa ryzyka, tryb offline, skroty
 - sw.js — Service Worker (auto-update, precache)
 - tools/bump-sw.js — podbicie wersji cache + test dymny
 - test/smoke.js — test dymny (zasoby, skladnia, id, i18n, manifest, precache)
 - test/load.js — test ladowania: wykonuje caly JS na atrapach DOM i wykrywa bledy przy starcie
+- test/compat.js — nowy JS na starym HTML z cache (brak nowych elementow nie moze wywalic aplikacji)
+- test/bhs.js — sekcja Bahasa: integralnosc danych (PL/EN) + render listy, karty, licznikow i mowy
 
 ## Test
 
 	node test/smoke.js
 	node test/load.js
+	node test/compat.js
+	node test/bhs.js
 
 ## Aktualizacja
 
@@ -37,6 +43,6 @@ Po zmianach w js/ warto podbic wersje cache (i od razu uruchomic testy):
 
 ## Skroty i glebsze linki
 
-- index.html?go=prayers — czas modlitw, ?go=prayer — modlitwa krok po kroku, ?go=eng — angielski, ?go=wed — wedding
+- index.html?go=prayers — czas modlitw, ?go=prayer — modlitwa krok po kroku, ?go=eng — angielski, ?go=wed — wedding, ?go=bhs — Bahasa Indonesia
 - index.html?go=eng&topic=<id>&lv=b1|b2 — bezposrednie wejscie w temat angielskiego
-- Na komputerze: 1 — sekcja Islam, 2 — Angielski, 3 — Wedding, ArrowLeft — wstecz, Esc — zamknij overlay
+- Na komputerze: 1 — sekcja Islam, 2 — Angielski, 3 — Wedding, 4 — Bahasa, ArrowLeft — wstecz, Esc — zamknij overlay

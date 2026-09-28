@@ -190,6 +190,54 @@
 </div>
 
 <!-- ════════════════════════════
+     BAHASA (INDONESIA) VIEWS
+════════════════════════════ -->
+<div class="view" id="vb-home">
+  <div class="top-bar">
+    <button class="lang-btn" id="bLangBtn" type="button">EN</button>
+    <div class="tb-right">
+      <div class="pill" id="bSzPill">
+        <button class="sz-btn" data-sc="0.85">A</button>
+        <button class="sz-btn" data-sc="1">A</button>
+        <button class="sz-btn" data-sc="1.2">A</button>
+      </div>
+      <button class="icon-btn" id="bThemeBtn" aria-label="Motyw / Theme">🌓</button>
+      <button class="icon-btn" id="bSettingsBtn" aria-label="Ustawienia / Settings">⚙</button>
+    </div>
+  </div>
+  <div class="home-hdr bhs-hdr">
+    <h1 class="home-title" id="b-homeTitle">Bahasa Indonesia</h1>
+    <p class="home-sub" id="b-homeSub"></p>
+  </div>
+  <div class="stats-bar">
+    <div class="s-cell"><div class="s-val" id="bStGrp">—</div><div class="s-lbl" id="bLblGrp">—</div></div>
+    <div class="s-div"></div>
+    <div class="s-cell"><div class="s-val" id="bStTry">—</div><div class="s-lbl" id="bLblTry">—</div></div>
+    <div class="s-div"></div>
+    <div class="s-cell"><div class="s-ring"><svg viewBox="0 0 38 38" aria-hidden="true"><circle class="ring-bg" cx="19" cy="19" r="16"/><circle class="ring-fg" id="bRingFg" cx="19" cy="19" r="16"/></svg><div class="s-val" id="bStAll">—</div></div><div class="s-lbl" id="bLblAll">—</div></div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn on" id="bTab-twist" type="button" aria-pressed="true">🌀 Łamańce</button>
+    <button class="tab-btn" id="bTab-pantun" type="button" aria-pressed="false">🎋 Pantun</button>
+    <button class="tab-btn" id="bTab-idiom" type="button" aria-pressed="false">🥥 Idiomy</button>
+  </div>
+  <div class="list-hdr-row">
+    <span class="list-hdr-lbl" id="b-listHdr"></span>
+    <button class="cont-btn" id="bRndBtn" type="button">🎲 Losuj</button>
+  </div>
+  <div class="entry-list" id="b-itemList"></div>
+</div>
+
+<div class="view" id="vb-item">
+  <div class="sub-top">
+    <button class="back-btn" id="bBackItem" aria-label="Wstecz / Back">‹</button>
+    <span class="sub-ttl" id="b-itemTopTtl"></span>
+  </div>
+  <div class="pbar"><i id="pbarBitem"></i></div>
+  <div class="bhs-scroll" id="b-itemScroll"></div>
+</div>
+
+<!-- ════════════════════════════
      BOTTOM NAV
 ════════════════════════════ -->
 <nav class="bnav">
@@ -204,6 +252,10 @@
   <button class="bnav-btn" id="bnWed">
     <span class="bnav-ico">💖</span>
     <span class="bnav-lbl">Wedding</span>
+  </button>
+  <button class="bnav-btn" id="bnBhs">
+    <span class="bnav-ico">🥥</span>
+    <span class="bnav-lbl" id="bnBhsLbl">Bahasa</span>
   </button>
 </nav>
 
@@ -284,6 +336,8 @@
 <script src="js/eng-data.js"></script>
 <script src="js/eng.js"></script>
 <script src="js/wedding.js"></script>
+<script src="js/bhs-data.js"></script>
+<script src="js/bhs.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/features.js"></script>
 <script src="js/app.js"></script>

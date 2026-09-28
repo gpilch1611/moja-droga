@@ -17,7 +17,12 @@ const scripts = [...html.matchAll(/<script[^>]*\bsrc="(js\/[^"]+\.js)"/g)].map(m
 
 /* Elementy dodane w tej wersji — symulujemy HTML, ktorego jeszcze nie ma. */
 const NEW_IDS = ['vw-home', 'wLangBtn', 'wSzPill', 'wThemeBtn', 'w-homeTitle', 'w-homeSub',
-  'w-scroll', 'bnWed', 'updateRow', 'updateLbl', 'updateBtn', 'updateNote'];
+  'w-scroll', 'bnWed', 'updateRow', 'updateLbl', 'updateBtn', 'updateNote',
+  /* Bahasa (Indonezja) — wszystko, co doszlo w tej wersji */
+  'vb-home', 'vb-item', 'bLangBtn', 'bSzPill', 'bThemeBtn', 'bSettingsBtn', 'b-homeTitle',
+  'b-homeSub', 'bStGrp', 'bLblGrp', 'bStTry', 'bLblTry', 'bStAll', 'bLblAll', 'bRingFg',
+  'bTab-twist', 'bTab-pantun', 'bTab-idiom', 'b-listHdr', 'bRndBtn', 'b-itemList',
+  'bBackItem', 'b-itemTopTtl', 'pbarBitem', 'b-itemScroll', 'bnBhs', 'bnBhsLbl'];
 
 const allIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
 const oldIds = new Set([...allIds].filter(id => NEW_IDS.indexOf(id) === -1));
@@ -98,6 +103,7 @@ function runPass(state, label) {
   if (threw.length) threw.forEach(t => fail('wyjatek na starym HTML: ' + t));
   else ok('caly JS wykonal sie bez wyjatkow (' + scripts.length + ' plikow)');
   if (byId.has('bnWed')) fail('atrapa DOM zawiera bnWed — test nie symuluje starszego HTML');
+  if (byId.has('bnBhs')) fail('atrapa DOM zawiera bnBhs — test nie symuluje starszego HTML');
   return { byId, missing, ctx };
 }
 
@@ -109,9 +115,10 @@ console.log('  HTML bez nowych elementow: ' + NEW_IDS.join(', '));
 const p1 = runPass(null, 'stan bez zapisu (pierwsze uruchomienie)');
 const p2 = runPass({ v: 1, sect: 'eng', lang: 'pl', theme: 'light', scale: '1', done: {} }, 'stan z sect=eng');
 const p3 = runPass({ v: 1, sect: 'wed', lang: 'pl', theme: 'light', scale: '1', done: { wed_0: true } }, 'stan z sect=wed');
+const p4 = runPass({ v: 1, sect: 'bhs', lang: 'pl', theme: 'light', scale: '1', done: {} }, 'stan z sect=bhs');
 
 /* start musi wybrac widok, ktory istnieje: sect=eng → ve-home, sect=wed → vi-home (bezpieczny powrot) */
-[[p1, 'vi-home', 'bez zapisu'], [p2, 've-home', 'sect=eng'], [p3, 'vi-home', 'sect=wed']].forEach(pair => {
+[[p1, 'vi-home', 'bez zapisu'], [p2, 've-home', 'sect=eng'], [p3, 'vi-home', 'sect=wed'], [p4, 'vi-home', 'sect=bhs']].forEach(pair => {
   var p = pair[0], want = pair[1], lbl = pair[2];
   const got = (p.byId.get('vi-home') && p.byId.get('vi-home').classList.contains('active')) ? 'vi-home'
     : ((p.byId.get('ve-home') && p.byId.get('ve-home').classList.contains('active')) ? 've-home' : 'brak');
@@ -130,6 +137,20 @@ try {
   vm.runInContext('showV("vw-home")', p3.ctx);
   ok('showV("vw-home") bezpieczne przy braku tego widoku');
 } catch (e) { fail('showV("vw-home") rzuca wyjatek: ' + e.message); }
+
+/* sekcja Bahasa nie moze wywalic aplikacji, gdy HTML nie ma jej widokow */
+try {
+  vm.runInContext('renderBhsHome()', p4.ctx);
+  ok('renderBhsHome() bezpieczne przy braku widoku Bahasa');
+} catch (e) { fail('renderBhsHome() rzuca wyjatek: ' + e.message); }
+try {
+  vm.runInContext('openBhsItem(BHS_GROUPS[0].items[0], bhsKey("twist", BHS_GROUPS[0].items[0].id), "twist")', p4.ctx);
+  ok('openBhsItem() bezpieczne przy braku widoku karty');
+} catch (e) { fail('openBhsItem() rzuca wyjatek: ' + e.message); }
+try {
+  vm.runInContext('showV("vb-home")', p4.ctx);
+  ok('showV("vb-home") bezpieczne przy braku tego widoku');
+} catch (e) { fail('showV("vb-home") rzuca wyjatek: ' + e.message); }
 
 /* dolna nawigacja: brak przycisku Wedding nie moze zablokowac Islam/Angielski */
 const navSrc = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');

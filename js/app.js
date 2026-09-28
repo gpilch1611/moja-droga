@@ -7,13 +7,15 @@
 /* Bezpieczne uruchomienie: gdy HTML pochodzi ze starszej wersji (cache HTTP),
    nowe widoki moga nie istniec — aplikacja i tak musi dzialac. */
 function bootView(){
-  var v=ST.sect==='wed'?'vw-home':(ST.sect==='eng'?'ve-home':'vi-home');
+  var v=ST.sect==='wed'?'vw-home':ST.sect==='eng'?'ve-home':ST.sect==='bhs'?'vb-home':'vi-home';
   if(!document.getElementById(v))v=document.getElementById('vi-home')?'vi-home':'ve-home';
   if(!document.getElementById(v))return;
   showV(v);
   try{
     if(v==='vw-home'){
       if(typeof renderWedding==='function')renderWedding();
+    }else if(v==='vb-home'){
+      if(typeof renderBhsHome==='function')renderBhsHome();
     }else if(v==='ve-home'){
       if(typeof renderEngHome==='function')renderEngHome();
     }else{
@@ -24,7 +26,7 @@ function bootView(){
 }
 /* Klik w tab = powrot na poczatek sekcji (widok glowny + scroll na gore). */
 function navGo(sect,view,fn){
-  var b=document.getElementById(sect==='islam'?'bnIslam':(sect==='eng'?'bnEng':'bnWed'));
+  var b=document.getElementById(sect==='islam'?'bnIslam':sect==='eng'?'bnEng':sect==='wed'?'bnWed':'bnBhs');
   if(!b)return; /* starszy HTML bez tego przycisku */
   b.addEventListener('click',function(){
     ST.sect=sect;save();
@@ -40,6 +42,7 @@ function wireNav(){
   navGo('islam','vi-home',function(){renderIslam();refreshP();});
   navGo('eng','ve-home',function(){renderEngHome();});
   navGo('wed','vw-home',function(){renderWedding();});
+  navGo('bhs','vb-home',function(){renderBhsHome();});
 }
 (function init(){
   /* globalny handler bledow — toast max raz na 10 s */
@@ -60,7 +63,7 @@ function wireNav(){
   /* skroty z manifestu / linki ?go= */
   try{
     var go=new URLSearchParams(location.search).get('go');
-    var jump={'eng':'bnEng','wed':'bnWed','prayers':'bnIslam'};
+    var jump={'eng':'bnEng','wed':'bnWed','bhs':'bnBhs','prayers':'bnIslam'};
     if(go&&jump[go]){
       var jb=document.getElementById(jump[go]);
       if(jb)jb.click();
@@ -69,7 +72,7 @@ function wireNav(){
   /* podpowiedz ustawien (wiggle) przy pierwszym uruchomieniu */
   if(!ST.seenWiggle){
     setTimeout(function(){
-      ['iSettingsBtn','eSettingsBtn','wSettingsBtn'].forEach(function(id){
+      ['iSettingsBtn','eSettingsBtn','wSettingsBtn','bSettingsBtn'].forEach(function(id){
         var b=document.getElementById(id);if(b)b.classList.add('wig');
       });
     },2000);

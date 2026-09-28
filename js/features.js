@@ -84,7 +84,7 @@ function fallbackCopy(s){
 (function(){
   var t=null;
   function start(e){
-    var n=e.target&&e.target.closest?e.target.closest('.letter-ar,.cmp-ex,.id-form,.li-meaning,.line-item'):null;
+    var n=e.target&&e.target.closest?e.target.closest('.letter-ar,.cmp-ex,.id-form,.li-meaning,.line-item,.bhs-text,.bhs-ph'):null;
     if(!n)return;
     clearTimeout(t);
     t=setTimeout(function(){
@@ -141,7 +141,7 @@ function syncAbout(){
   var v=document.createElement('div');
   v.textContent=it('aboutVer')+': v'+(APP_VER||'—');
   var c=document.createElement('div');
-  c.textContent=it('aboutContent').replace('{n}',ENTRIES.length).replace('{t}',TOPICS.length);
+  c.textContent=it('aboutContent').replace('{n}',ENTRIES.length).replace('{t}',TOPICS.length).replace('{b}',typeof BHS_TOTAL!=='undefined'?BHS_TOTAL:0);
   var a=document.createElement('a');
   a.href='https://github.com/gpilch1611/moja-droga';
   a.target='_blank';a.rel='noopener';a.textContent=it('aboutRepo');
@@ -216,6 +216,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='1'){document.getElementById('bnIslam').click();}
   else if(e.key==='2'){document.getElementById('bnEng').click();}
   else if(e.key==='3'){var bw=document.getElementById('bnWed');if(bw)bw.click();}
+  else if(e.key==='4'){var bb=document.getElementById('bnBhs');if(bb)bb.click();}
   else if(e.key==='ArrowLeft'){
     var b=document.querySelector('.view.active .back-btn');
     if(b){e.preventDefault();b.click();}
