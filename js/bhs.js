@@ -32,6 +32,67 @@ function bhsBumpTry(key){
 /* pierwsza linia tekstu (pantun ma cztery) */
 function bhsLine1(s){var p=String(s||'').split('\n');return p[0]||'';}
 function bhsPlain(s){return String(s||'').replace(/\n+/g,' — ');}
+/* ── sitko poziomu trudnosci (jak 2/3/4 rakaty w sekcji Islam) ── */
+var BHS_LVLS=[0,1,2,3];
+function bhsLvlEmoji(n){return n===3?'🔥':n===2?'🌶️':'🌱';}
+function bhsLvlLbl(n){return n===0?bt('lvlAll'):blv(n);}
+function bhsCountLvl(g,n){
+  if(!n)return g.items.length;
+  var c=0;for(var i=0;i<g.items.length;i++){if(g.items[i].lvl===n)c++;}
+  return c;
+}
+function syncBhsLvls(g){
+  var lvl=ST.bhsLvl||0;
+  BHS_LVLS.forEach(function(v){
+    var b=document.getElementById('bLvl-'+v);if(!b)return;
+    var n=bhsCountLvl(g,v);
+    b.innerHTML='';
+    var t=document.createElement('span');t.textContent=bhsLvlLbl(v);
+    var c=document.createElement('b');c.textContent=String(n);
+    b.appendChild(t);b.appendChild(c);
+    b.classList.toggle('on',v===lvl);
+    b.setAttribute('aria-pressed',v===lvl?'true':'false');
+    b.disabled=(v!==0&&n===0);
+  });
+}
+/* przycisk „co to jest" pojawia sie, gdy kartka o pantun zostala zamknieta */
+function syncBhsInfo(){
+  var b=document.getElementById('bInfoBtn');if(!b)return;
+  b.hidden=!(ST.bhsGroup==='pantun'&&ST.bhsInfo===1);
+  b.textContent='❓';
+  b.title=bt('pantunWhat');b.setAttribute('aria-label',bt('infoQ'));
+}
+/* wersy pantun z literkami rymu a-b-a-b */
+function bhsRhymeLines(el,s){
+  var parts=String(s===undefined||s===null?'':s).split('\n');
+  for(var i=0;i<parts.length;i++){
+    var ln=document.createElement('span');ln.className='bhs-line';
+    var tag=document.createElement('i');
+    tag.className='bhs-rh '+(i%2?'bhs-rh-b':'bhs-rh-a');
+    tag.textContent=i%2?'b':'a';
+    ln.appendChild(tag);ln.appendChild(document.createTextNode(parts[i]));
+    el.appendChild(ln);
+  }
+}
+/* kartka wprowadzajaca: pantun dostaje maleSlowo, reszta jeden liniowy wstep */
+function bhsIntroNode(g){
+  var key=g.id==='pantun'?'introPantun':g.id==='idiom'?'introIdiom':'introTwist';
+  if(g.id==='pantun'&&!ST.bhsInfo){
+    var w=document.createElement('div');w.className='bhs-what';w.setAttribute('lang',ST.lang);
+    var h=document.createElement('div');h.className='bhs-what-hdr';h.textContent=bt('pantunWhat');
+    var b=document.createElement('div');b.className='bhs-what-body';b.textContent=bt('pantunBody');
+    var ok=bhsBtn('🙌 '+bt('pantunOk'),true);ok.className='bhs-what-btn';ok.type='button';
+    ok.addEventListener('click',function(){
+      ST.bhsInfo=1;save();renderBhsList();syncBhsInfo();
+      if(navigator.vibrate)navigator.vibrate(10);
+    });
+    w.appendChild(h);w.appendChild(b);w.appendChild(ok);
+    return w;
+  }
+  var d=document.createElement('div');d.className='bhs-intro';d.setAttribute('lang',ST.lang);
+  d.textContent=bt(key);
+  return d.textContent?d:null;
+}
 
 /* ══════════════════════════════
    BAHASA — WIDOK GLÓWNY
@@ -46,22 +107,26 @@ function renderBhsHome(){
     b.style.fontSize=b.dataset.sc==='0.85'?'10px':b.dataset.sc==='1'?'12px':'14px';
   });
   var ttl=document.getElementById('b-homeTitle'),sub=document.getElementById('b-homeSub');
+  var gid=ST.bhsGroup||'twist',g=bhsGroup(gid);
   if(ttl)ttl.textContent=bt('title');
-  if(sub)sub.textContent=bt('sub');
+  if(sub)sub.textContent=(g.sub&&g.sub[ST.lang])?g.sub[ST.lang]:bt('sub');
   /* trzy zakładki grup */
-  var gid=ST.bhsGroup||'twist';
-  BHS_GROUPS.forEach(function(g){
-    var b=document.getElementById('bTab-'+g.id);if(!b)return;
-    var on=g.id===gid;
+  BHS_GROUPS.forEach(function(gr){
+    var b=document.getElementById('bTab-'+gr.id);if(!b)return;
+    var on=gr.id===gid;
     b.classList.toggle('on',on);
     b.setAttribute('aria-pressed',on?'true':'false');
-    b.textContent=bt(bhsTabKey(g.id));
+    b.textContent=bt(bhsTabKey(gr.id));
   });
-  var g=bhsGroup(gid),s=bhsStats(g.id);
+  var s=bhsStats(g.id);
   var hdr=document.getElementById('b-listHdr');
-  if(hdr)hdr.textContent=bt('listHdr')+' · '+g.title[ST.lang];
+  if(hdr){
+    hdr.textContent=bt('listHdr')+' · '+g.title[ST.lang];
+    if(ST.bhsLvl)hdr.textContent+=' · '+bhsLvlLbl(ST.bhsLvl)+' '+bhsCountLvl(g,ST.bhsLvl);
+  }
   var rnd=document.getElementById('bRndBtn');
   if(rnd)rnd.textContent='🎲 '+bt('rnd');
+  syncBhsLvls(g);syncBhsInfo();
   /* statystyki: w grupie / wszystkie proby / laczny pierscien */
   var sd=document.getElementById('bStGrp'),ld=document.getElementById('bLblGrp');
   if(sd)sd.textContent=s.done+'/'+s.total;
@@ -84,26 +149,34 @@ function bhsDoneAll(){
   }
   return n;
 }
-/* lista biezacej grupy: row = tekst ID + tlumaczenie + poziom trudnosci */
+/* lista biezacej grupy: same teksty — poziom siedzi w sitku nad lista */
 function renderBhsList(){
   var list=document.getElementById('b-itemList');
   if(!list)return;
-  var gid=ST.bhsGroup||'twist',g=bhsGroup(gid);
+  var gid=ST.bhsGroup||'twist',g=bhsGroup(gid),lvl=ST.bhsLvl||0;
   list.innerHTML='';
+  var intro=bhsIntroNode(g);
+  if(intro)list.appendChild(intro);
+  var shown=0;
   g.items.forEach(function(item){
+    if(lvl&&item.lvl!==lvl)return;
+    shown++;
     var ky=bhsKey(g.id,item.id);
     var row=document.createElement('div');
-    row.className='item-row';row.setAttribute('role','button');row.setAttribute('tabindex','0');
+    row.className='bhs-row';row.setAttribute('role','button');row.setAttribute('tabindex','0');
     row.setAttribute('aria-label',bhsPlain(item.idn));
     var chk=document.createElement('span');chk.className='i-chk';chk.setAttribute('aria-hidden','true');
     if(typeof setChk==='function')setChk(chk,!!ST.done[ky]);
-    var bd=document.createElement('div');bd.className='i-body';
-    var t=document.createElement('div');t.className='i-ttl';
-    t.textContent=blv(item.lvl)+'  '+bhsLine1(item.idn)+(item.idn.indexOf('\n')>-1?' …':'');
-    var d=document.createElement('div');d.className='i-desc';
+    var bd=document.createElement('div');bd.className='bhs-row-b';
+    var t=document.createElement('div');t.className='bhs-row-t';
+    t.textContent=bhsLine1(item.idn)+(item.idn.indexOf('\n')>-1?' …':'');
+    var d=document.createElement('div');d.className='bhs-row-d';d.setAttribute('lang',ST.lang);
     d.textContent=(item.tr&&item.tr[ST.lang])?bhsLine1(item.tr[ST.lang]):'';
     bd.appendChild(t);bd.appendChild(d);
-    var ar=document.createElement('span');ar.className='i-arr';ar.textContent='›';
+    /* przy „Wszystkie" malutka emotka poziomu, przy wybranym sitku zbędna */
+    var ar=document.createElement('span');ar.className='bhs-row-tag';ar.setAttribute('aria-hidden','true');
+    ar.textContent=bhsLvlEmoji(item.lvl);
+    if(lvl)ar.hidden=true;
     row.appendChild(chk);row.appendChild(bd);row.appendChild(ar);
     row.addEventListener('click',function(){bhsListScroll=list.scrollTop;openBhsItem(item,ky,g.id);});
     row.addEventListener('keydown',function(e){
@@ -111,6 +184,10 @@ function renderBhsList(){
     });
     list.appendChild(row);
   });
+  if(!shown){
+    var empty=document.createElement('div');empty.className='bhs-empty';empty.setAttribute('lang',ST.lang);
+    empty.textContent=bt('lvlEmpty');list.appendChild(empty);
+  }
 }
 /* przelaczenie grupy z crossfade (jak B1/B2 w angielskim) */
 function switchBhsGroup(gid){
@@ -154,10 +231,14 @@ function openBhsItem(item,ky,gid){
   /* kartka „liść bananowca" z tekstem i przyciskami mowy */
   var card=document.createElement('section');card.className='bhs-card';card.setAttribute('aria-label',bt('idLbl'));
   card.appendChild(bhsLbl('🇮🇩 '+bt('idLbl')));
-  var lvl=document.createElement('span');lvl.className='bhs-lvl';lvl.textContent=blv(item.lvl);card.appendChild(lvl);
+  var isPantun=(g.id==='pantun'&&item.idn.indexOf('\n')>-1);
   var txt=document.createElement('p');txt.className='bhs-text';txt.setAttribute('lang','id');
-  bhsLines(txt,item.idn);
+  if(isPantun)bhsRhymeLines(txt,item.idn);else bhsLines(txt,item.idn);
   card.appendChild(txt);
+  if(isPantun){
+    var lgd=document.createElement('div');lgd.className='bhs-legend';lgd.setAttribute('lang',ST.lang);
+    lgd.textContent=bt('pantunLegend');card.appendChild(lgd);
+  }
   var btns=document.createElement('div');btns.className='bhs-btns';
   var bRead=bhsBtn('🔊 '+bt('read'),false);
   var bSlow=bhsBtn('🐢 '+bt('slow'),true);
@@ -316,6 +397,19 @@ function rerenderBhs(){
   if(pill)pill.querySelectorAll('.sz-btn').forEach(function(b){
     b.addEventListener('click',function(){ST.scale=b.dataset.sc;save();applyScale();});
   });
+  BHS_LVLS.forEach(function(v){
+    var b=document.getElementById('bLvl-'+v);if(!b)return;
+    b.addEventListener('click',function(){
+      if(ST.bhsLvl===v)return;
+      ST.bhsLvl=v;save();
+      var l=document.getElementById('b-itemList'),sc=l?l.scrollTop:0;
+      renderBhsHome();
+      if(l)l.scrollTop=sc;
+      if(navigator.vibrate)navigator.vibrate(8);
+    });
+  });
+  var ib=document.getElementById('bInfoBtn');
+  if(ib)ib.addEventListener('click',function(){ST.bhsInfo=0;save();renderBhsHome();});
   var bk=document.getElementById('bBackItem');
   if(bk)bk.addEventListener('click',function(){
     showV('vb-home','back');
@@ -330,8 +424,9 @@ function rerenderBhs(){
   var rnd=document.getElementById('bRndBtn');
   if(rnd)rnd.addEventListener('click',function(){
     var g=bhsGroup(ST.bhsGroup);
-    if(!g.items.length)return;
-    var pick=g.items[Math.floor(Math.random()*g.items.length)];
+    var pool=g.items.filter(function(it){return !ST.bhsLvl||it.lvl===ST.bhsLvl;});
+    if(!pool.length)return;
+    var pick=pool[Math.floor(Math.random()*pool.length)];
     openBhsItem(pick,bhsKey(g.id,pick.id),g.id);
   });
 })();

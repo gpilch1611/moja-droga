@@ -16,4 +16,6 @@ jobs:
         run: node test/load.js
       - name: Compat test (brak nowych wezlow DOM)
         run: node test/compat.js
+      - name: Bahasa test (sitko poziomu, pantun, rym a-b-a-b)
+        run: node test/bhs.js
 

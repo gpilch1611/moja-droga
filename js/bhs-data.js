@@ -46,7 +46,17 @@ var BHS={
     try3:'Trzy próby — język już tańczy 💃',
     try5:'Pięć razy — jesteś wytrwały 💪',
     try10:'Dziesięć razy! To już trening sportowy 🏅',
-    about:'🥥 {b} tekstów do powtarzania'
+    about:'🥥 {b} tekstów do powtarzania',
+    lvlAll:'🍃 Wszystkie',
+    lvlEmpty:'W tej grupie nie ma takich tekstów. Zmień sitko — albo rzucić kostką? 🎲',
+    infoQ:'❓ Czym to jest?',
+    introTwist:'Rozgrzewka rodem ze szkolnych zeszytów w Indonezji. Najpierw 🐢 powoli, dopiero potem 🐇 szybko.',
+    introPantun:'Czterowiersz z puentą — bez wstępu łatwo nie zrozumieć, o co chodzi (patrz kartka niżej).',
+    introIdiom:'Idiom = dwa znaczenia w jednym. Najpierw polski absurd, potem właściwy sens.',
+    pantunWhat:'🎋 Czym jest pantun?',
+    pantunBody:'To klasyczny czterowiersz o rymie a-b-a-b — indonezyjska „zagadka z zaskoczeniem“.\n\nWersy 1–2 (pembayang, „zasłona“) to obrazek z życia: owoc, ulica, pogoda. Same w sobie prawie nic nie znaczą.\nWersy 3–4 (maksud, „sens“) niosą przekaz i rymują się z 1–2.\n\nCały dowcip siedzi w skoku między 2. a 3. wersem — dlatego pantun czyta się dwa razy: raz dla obrazka, raz dla puenty. Na lekcjach w Indonezji dzieci dostają gotowe pembayang i same muszą wymyślić puentę.',
+    pantunLegend:'1–2 pembayang (zasłona) · 3–4 maksud (sens)',
+    pantunOk:'Jasne, czytam dalej'
   },
   en:{
     title:'Bahasa Indonesia',
@@ -84,7 +94,17 @@ var BHS={
     try3:'Three tries — your tongue is dancing 💃',
     try5:'Five times — now that is persistence 💪',
     try10:'Ten times! This is athletic training 🏅',
-    about:'🥥 {b} texts to repeat'
+    about:'🥥 {b} texts to repeat',
+    lvlAll:'🍃 All',
+    lvlEmpty:'No texts at this level in this group. Change the sieve — or roll the dice? 🎲',
+    infoQ:'❓ What is this?',
+    introTwist:'Straight out of Indonesian school notebooks. First 🐢 slowly, only then 🐇 fast.',
+    introPantun:'A four-liner with a punchline — without the intro it is hard to get (see the card below).',
+    introIdiom:'An idiom = two meanings in one. First the Polish absurd, then the real sense.',
+    pantunWhat:'🎋 What is a pantun?',
+    pantunBody:'A classic four-line poem with an a-b-a-b rhyme — an Indonesian „riddle with a surprise“.\n\nLines 1–2 (pembayang, „the shadow“) are a picture from life: a fruit, a street, the weather. On their own they mean almost nothing.\nLines 3–4 (maksud, „the point“) carry the message and rhyme with 1–2.\n\nThe whole joke hides in the jump between line 2 and line 3 — that is why you read a pantun twice: once for the picture, once for the punchline. In Indonesian schools kids are given the pembayang and have to invent the punchline themselves.',
+    pantunLegend:'1–2 pembayang (the shadow) · 3–4 maksud (the point)',
+    pantunOk:'Got it, carry on'
   }
 };
 function bt(k){return (BHS[ST.lang]&&BHS[ST.lang][k]!==undefined)?BHS[ST.lang][k]:(BHS.pl[k]!==undefined?BHS.pl[k]:k);}

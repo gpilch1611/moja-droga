@@ -18,6 +18,8 @@ Notatnik drogi w islamie + nauka angielskiego B1-B2 + przygotowania do wesela (W
 - js/features.js — cel dzienny, przypomnienia, wake lock, kopiowanie, udostepnianie, kopie, strefa ryzyka, tryb offline, skroty
 - sw.js — Service Worker (auto-update, precache)
 - tools/bump-sw.js — podbicie wersji cache + test dymny
+- tools/browser-check.js — test w prawdziwej przegladarce (Chrome/Edge przez CDP, widok 390x844)
+- tools/screenshots.js — zrzuty ekranu sekcji Bahasa (jasny + ciemny motyw) do oceny wizualnej
 - test/smoke.js — test dymny (zasoby, skladnia, id, i18n, manifest, precache)
 - test/load.js — test ladowania: wykonuje caly JS na atrapach DOM i wykrywa bledy przy starcie
 - test/compat.js — nowy JS na starym HTML z cache (brak nowych elementow nie moze wywalic aplikacji)
@@ -29,6 +31,11 @@ Notatnik drogi w islamie + nauka angielskiego B1-B2 + przygotowania do wesela (W
 	node test/load.js
 	node test/compat.js
 	node test/bhs.js
+
+Opcjonalnie, jezeli w systemie jest Chrome/Edge (prawdziwa przeglądarka + zrzuty ekranu):
+
+	node tools/browser-check.js
+	node tools/screenshots.js
 
 ## Aktualizacja
 

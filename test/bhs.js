@@ -71,12 +71,13 @@ function mkEl(tag, id) {
     tagName: (tag || 'div').toUpperCase(), id: id || '', children: [], hidden: false, scrollTop: 0,
     textContent: '', value: '', className: '', title: '', disabled: false, parentNode: null,
     style: { setProperty: () => {}, removeProperty: () => {} }, dataset: {}, classList: mkClassList(),
-    addEventListener: () => {}, removeEventListener: () => {},
+    _h: {}, addEventListener(t, h) { (el._h[t] = el._h[t] || []).push(h); }, removeEventListener: () => {},
     appendChild(c) { el.children.push(c); c.parentNode = el; return c; },
     insertBefore(c) { el.children.unshift(c); c.parentNode = el; return c; },
     remove: () => {}, setAttribute: () => {}, getAttribute: () => null, removeAttribute: () => {},
     querySelector: () => mkEl('span'), querySelectorAll: () => [], closest: () => null,
-    contains: () => false, focus: () => {}, click: () => {}, select: () => {},
+    contains: () => false, focus: () => {}, select: () => {},
+    click() { (el._h.click || []).forEach(h => h({ target: el, preventDefault: () => {}, key: '' })); },
     getBoundingClientRect: () => ({ top: 0, left: 0, width: 320, height: 100 })
   };
   let htmlSrc = '';
@@ -102,6 +103,7 @@ const document = {
   getElementById: id => (htmlIds.has(id) ? mk(id) : null),
   querySelector: () => null, querySelectorAll: () => [],
   createElement: t => mkEl(t), createDocumentFragment: () => mkEl('fragment'),
+  createTextNode: t => ({ nodeType: 3, textContent: String(t), appendChild: () => {} }),
   addEventListener: () => {}, removeEventListener: () => {},
   execCommand: () => true, hidden: false, visibilityState: 'visible'
 };
@@ -136,20 +138,78 @@ function drain(maxMs) {
 
 /* ── 3. ZACHOWANIE SEKCJI ── */
 ok('dane kompletne, BHS_TOTAL = ' + total);
-vm.runInContext("ST.sect='bhs';ST.bhsGroup='twist';renderBhsHome();", ctx);drain(400);
+function find(el, cls) {
+  if (String(el.className || '').split(' ').indexOf(cls) > -1) return el;
+  for (const c of (el.children || [])) { const r = find(c, cls); if (r) return r; }
+  return null;
+}
+const lvlCount = (gid, n) => GROUPS.find(g => g.id === gid).items.filter(i => !n || i.lvl === n).length;
+
+vm.runInContext("ST.sect='bhs';ST.bhsGroup='twist';ST.bhsLvl=0;renderBhsHome();", ctx);drain(400);
 const list = byId.get('b-itemList'), nTwist = GROUPS[0].items.length;
-if (!list || list.children.length !== nTwist) fail('renderBhsHome: w liscie ' + (list ? list.children.length : 0) + ' wierszy, byc ma ' + nTwist);
-else ok('renderBhsHome: ' + list.children.length + ' wierszy listy');
+if (!list || list.children.length !== nTwist + 1) fail('renderBhsHome: ' + (list ? list.children.length : 0) + ' elementow, byc ma ' + (nTwist + 1) + ' (kartka wstepna + wiersze)');
+else ok('renderBhsHome: kartka wstepna + ' + nTwist + ' wierszy listy');
+if (!find(list, 'bhs-intro')) fail('brak kartki wstepnej tlumaczacej grupe');
+else ok('kartka wstepna: „' + find(list, 'bhs-intro').textContent.slice(0, 40) + '…”');
+const firstTtl = list.children[1].children[1].children[0].textContent;
+if (/🌱|🌶️|🔥|Lekkie|Srednie|Ogniste/.test(firstTtl)) fail('w tytule wiersza zostal poziom: „' + firstTtl + '”');
+else ok('tytul wiersza bez poziomu: „' + firstTtl + '”');
+const cAll = byId.get('bLvl-0'), cE = byId.get('bLvl-1');
+if (!cAll || cAll.children.length !== 2 || cAll.children[0].textContent !== L10N.pl.lvlAll) fail('chip „Wszystkie” zle zbudowany');
+else ok('sitko: „' + cAll.children[0].textContent + ' ' + cAll.children[1].textContent + '” · „' + cE.children[0].textContent + ' ' + cE.children[1].textContent + '”');
+const nEasy = lvlCount('twist', 1);
+cE.click();drain(400);
+if (vm.runInContext('ST.bhsLvl', ctx) !== 1) fail('klik w sitko nie ustawil ST.bhsLvl');
+else if (list.children.length !== nEasy + 1) fail('po filtrze 🌱: ' + list.children.length + ' elementow, byc ma ' + (nEasy + 1));
+else ok('klik w sitko 🌱 → ' + nEasy + ' lekkich w liscie · naglowek: „' + byId.get('b-listHdr').textContent + '”');
+if (find(list, 'bhs-row').children[2].hidden !== true) fail('przy wybranym sitku emotka poziomu ma byc ukryta');
+else ok('przy wybranym sitku emotka poziomu ukryta');
+byId.get('bLvl-3').click();drain(400);
+if (list.children.length !== lvlCount('twist', 3) + 1) fail('filtr 🔥 w lamancach: ' + list.children.length + ' elementow, byc ma ' + (lvlCount('twist', 3) + 1));
+else {
+  vm.runInContext("switchBhsGroup('pantun')", ctx);drain(400);
+  const empty = find(list, 'bhs-empty');
+  if (!empty || list.children.length !== 2) fail('pantun z filtrem 🔥 (0 elementow): ' + list.children.length + ' elementow, ma byc wstep + kartka pustego stanu');
+  else if (!byId.get('bLvl-3').disabled) fail('chip 🔥 bez elementow powinien byc zablokowany');
+  else ok('pusty stan (pantun × 🔥): „' + empty.textContent.trim().slice(0, 44) + '…” · chip 🔥 zablokowany');
+  vm.runInContext("switchBhsGroup('twist')", ctx);drain(400);
+}
+byId.get('bLvl-0').click();drain(400);
+if (list.children.length !== nTwist + 1) fail('powrot do „Wszystkie” nie przywrócil listy');
+else ok('powrot do 🍃 Wszystkie → znow ' + nTwist + ' wierszy');
 const grp = byId.get('bStGrp').textContent;
 if (!/^\d+\/\d+$/.test(grp)) fail('licznik grupy ma format „' + grp + '”');
 else ok('licznik grupy: ' + grp + ' · pierscien: ' + byId.get('bStAll').textContent + ' · prob: ' + byId.get('bStTry').textContent);
 if (byId.get('bTab-idiom').textContent !== L10N.pl.tabIdiom) fail('etykieta zakladki idiom: „' + byId.get('bTab-idiom').textContent + '”');
 else ok('zakladki grup tlumaczone: ' + byId.get('bTab-twist').textContent + ' / ' + byId.get('bTab-pantun').textContent + ' / ' + byId.get('bTab-idiom').textContent);
 
+/* pantun: kartka tlumaczaca + rym a-b-a-b w karcie */
+vm.runInContext("switchBhsGroup('pantun')", ctx);drain(400);
+if (!find(list, 'bhs-what')) fail('na grupie pantun brak kartki tlumaczacej czym jest pantun');
+else ok('kartka tlumaczaca: „' + find(list, 'bhs-what').children[0].textContent + '”');
+if (byId.get('bInfoBtn').hidden !== true) fail('przy otwartej kartce ❓ ma byc ukryte');
+find(list, 'bhs-what-btn').click();drain(400);
+if (vm.runInContext('ST.bhsInfo', ctx) !== 1) fail('klik „Jasne” nie zapisal ST.bhsInfo');
+else if (find(list, 'bhs-what') || !find(list, 'bhs-intro')) fail('po zamkneciu ma zostac cienki wstep, nie pelna kartka');
+else if (byId.get('bInfoBtn').hidden !== false) fail('po zamkneciu kartki ❓ ma byc widoczne');
+else ok('„' + L10N.pl.pantunOk + '” → kartka zwinieta w jeden wiersz, ❓ w naglowku');
+byId.get('bInfoBtn').click();drain(400);
+if (!find(list, 'bhs-what')) fail('❓ nie przywrocilo kartki tlumaczacej');
+else ok('❓ przywraca tlumaczenie pantun');
+
 const key0 = vm.runInContext('(function(){var g=BHS_GROUPS[1];openBhsItem(g.items[0],bhsKey(g.id,g.items[0].id),g.id);return bhsKey(g.id,g.items[0].id);})()', ctx);drain(400);
 const card = byId.get('b-itemScroll');
 if (!card || card.children.length < 5) fail('openBhsItem: karta ma tylko ' + (card ? card.children.length : 0) + ' sekcji');
-else ok('openBhsItem (pantun): karta z ' + card.children.length + ' sekcjami, pasek postepu ' + byId.get('pbarBitem').style.width);
+else ok('karta pantun: ' + card.children.length + ' sekcji (tekst tlumaczenie, przyklad, legenda)');
+const txt = find(card, 'bhs-text');
+if (!txt || txt.children.length !== 4) fail('pantun ma ' + (txt ? txt.children.length : 0) + ' wersow, byc ma 4');
+else {
+  const letters = txt.children.map(ln => ln.children[0] ? ln.children[0].textContent : '?').join('');
+  if (letters !== 'abab') fail('literki rymu: „' + letters + '”, byc ma „abab”');
+  else ok('wersy oznaczone rymem ' + letters + ' · legenda: „' + (find(card, 'bhs-legend') || { textContent: '?' }).textContent + '”');
+}
+if (find(card, 'bhs-lvl')) fail('w karcie zostala etykieta poziomu trudnosci');
+else ok('w karcie brak etykiety poziomu — zostaje tylko w sitku');
 
 const n1 = vm.runInContext('bhsBumpTry("' + key0 + '")', ctx);
 const n2 = vm.runInContext('bhsBumpTry("' + key0 + '")', ctx);
@@ -165,7 +225,7 @@ else ok('bhsDrill: trening 3× wystartowal (rate=' + spoken[spoken.length - 1].r
 
 vm.runInContext('switchBhsGroup("idiom")', ctx);drain(400);
 const nIdiom = GROUPS[2].items.length;
-if (list.children.length !== nIdiom) fail('switchBhsGroup: ' + list.children.length + ' wierszy, byc ma ' + nIdiom);
+if (list.children.length !== nIdiom + 1) fail('switchBhsGroup: ' + list.children.length + ' elementow, byc ma ' + (nIdiom + 1));
 else ok('switchBhsGroup: lista „Idiomy” = ' + list.children.length + ' wierszy (ST.bhsGroup=' + vm.runInContext('ST.bhsGroup', ctx) + ')');
 
 vm.runInContext('setLang("en");renderBhsHome();', ctx);drain(400);
@@ -177,6 +237,26 @@ vm.runInContext('ST.done[bhsKey("idiom",BHS_GROUPS[2].items[0].id)]=true;renderB
 const grp2 = byId.get('bStGrp').textContent;
 if (!/^1\/\d+$/.test(grp2)) fail('po odhaczeniu licznik = „' + grp2 + '”');
 else ok('odhaczenie elementu: licznik grupy ' + grp + ' → ' + grp2);
+
+/* ── 4. ODPORNOŚĆ NA REGRESJĘ WYGLĄDU I BRUDNY STAN ── */
+const css = fs.readFileSync('css/style.css', 'utf8');
+const bhsSrc = fs.readFileSync('js/bhs.js', 'utf8');
+if (/className='item-row|className="item-row|item-title/.test(bhsSrc)) fail('Bahasa znowu uzywa wspolnej listy z sekcji Islam (.item-row/.item-title)');
+else ok('lista Bahasa na wlasnych klasach (.bhs-row), nie na .item-row z Islamu');
+const needCss = ['.bhs-lvls{', '.bhs-lv{', '.bhs-lv.on{', '.bhs-row{', '.bhs-row-t{', '.bhs-what{', '.bhs-rh{', '.bhs-rh-a{', '.bhs-legend{', '.bhs-empty{', '.bhs-info-btn{', '.bhs-intro{'];
+const missing = needCss.filter(s => css.indexOf(s) < 0);
+if (missing.length) fail('w CSS brakuje regul: ' + missing.join(', '));
+else ok('wszystkie ' + needCss.length + ' regul CSS dla nowego UI na miejscu');
+const a = css.indexOf('.bhs-hdr{'), z = css.indexOf('/* ── BOTTOM NAV');
+const bhsCss = css.slice(a, z > a ? z : undefined);
+if (/color:\s*#(fff|ffffff)\b/i.test(bhsCss)) fail('w bloku Bahasa zostalo sztywne color:#fff — w dark mode to kontrast ~1.8:1');
+else ok('blok Bahasa (wiersze ' + css.slice(0, a).split('\n').length + '–' + css.slice(0, z).split('\n').length + ') bez sztywnego #fff — wszystko przez --on-accent');
+const s9 = vm.runInContext('(function(){var s=sanitizeState({bhsLvl:9,bhsInfo:7,done:[]});return [s.bhsLvl,s.bhsInfo,JSON.stringify(s.done)].join("|");})()', ctx);
+if (s9 !== '0|1|{}') fail('brudny stan dal „' + s9 + '”, oczekiwano „0|1|{}”');
+else ok('brudny stan po sanitizacji: bhsLvl 9 → 0 · bhsInfo 7 → 1 · done [] → {}');
+byId.get('bLvl-2').click();drain(200);
+if (!/"bhsLvl":2/.test(store.mdv4 || '')) fail('klik w chip nie zapisal poziomu: ' + (store.mdv4 || '(pusty)').slice(0, 70));
+else ok('poziom zapisany w localStorage (\"bhsLvl\":2) · klucz \"bhsInfo\": ' + (/"bhsInfo":/.test(store.mdv4) ? 'tak' : 'NIE'));
 
 console.log('');
 if (errors) { console.error('PORAZKA: ' + errors + ' problem(ow)'); process.exit(1); }

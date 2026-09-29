@@ -44,7 +44,7 @@ const server = http.createServer((req, res) => {
 
   console.log('· widok telefonu 390x844');
   eq('viewport', await p.ev('innerWidth+"x"+innerHeight'), '390x844');
-  eq('przyciski dolnej nawigacji', await p.ev('document.querySelectorAll(".bnav-btn").length'), 3);
+  eq('przyciski dolnej nawigacji (Islam, Angielski, Wedding, Bahasa)', await p.ev('document.querySelectorAll(".bnav-btn").length'), 4);
   eq('Islam startuje', await p.ev('document.getElementById("i-entryList").children.length>0'), 'true');
 
   console.log('· Wedding');
@@ -83,6 +83,37 @@ async function phase2(p, browser) {
   await p.goto(PAGE); await sleep(3500);
   eq('po przeladowaniu wraca na Wedding', await p.ev('document.querySelector(".view.active").id'), 'vw-home');
   eq('kartki po przeladowaniu', await p.ev('document.querySelectorAll("#w-scroll .wed-card,#w-scroll .wed-note,#w-scroll .wed-tip").length'), 3);
+
+  console.log('· Bahasa — wlasny motyw, sitko poziomu, pantun');
+  await p.ev('document.getElementById("bnBhs").click()'); await sleep(800);
+  eq('aktywny widok', await p.ev('document.querySelector(".view.active").id'), 'vb-home');
+  eq('tlo piaskowe (inne niz w Islamie)', await p.ev('getComputedStyle(document.body).backgroundColor'), 'rgb(251, 243, 226)');
+  eq('gradient w naglowku', await p.ev('getComputedStyle(document.querySelector(".bhs-hdr")).backgroundImage.indexOf("linear-gradient")>-1'), 'true');
+  eq('chipy sitka poziomu', await p.ev('document.querySelectorAll("#bLvlRow .bhs-lv").length'), 4);
+  eq('wiersze na wlasnej klasie .bhs-row', await p.ev('document.querySelectorAll("#b-itemList .bhs-row").length'), 16);
+  eq('krawedz „liscia” 5px', await p.ev('getComputedStyle(document.querySelector(".bhs-row")).borderLeftWidth'), '5px');
+  eq('papierowe tlo wiersza', await p.ev('getComputedStyle(document.querySelector(".bhs-row")).backgroundColor'), 'rgb(255, 248, 230)');
+  await p.ev('document.getElementById("bLvl-1").click()'); await sleep(600);
+  eq('po sitku 🌱 zostaje 5 lekkich', await p.ev('document.querySelectorAll("#b-itemList .bhs-row").length'), 5);
+  eq('naglowek listy mowi o filtrze', await p.ev('document.getElementById("b-listHdr").textContent.indexOf("Lekkie")>0'), 'true');
+  await p.ev('document.getElementById("bLvl-0").click()'); await sleep(500);
+  eq('powrot do 🍃 Wszystkie', await p.ev('document.querySelectorAll("#b-itemList .bhs-row").length'), 16);
+  await p.ev("switchBhsGroup('pantun')"); await sleep(600);
+  eq('kartka „Czym jest pantun?”', await p.ev('!!document.querySelector("#b-itemList .bhs-what")'), 'true');
+  await p.ev('document.querySelector(".bhs-what-btn").click()'); await sleep(500);
+  eq('po „Jasne” zostal cienki wstep', await p.ev('!!document.querySelector("#b-itemList .bhs-intro")&&!document.querySelector(".bhs-what")'), 'true');
+  eq('❓ w naglowku widoczne', await p.ev('!document.getElementById("bInfoBtn").hidden'), 'true');
+  await p.ev('(function(){var g=BHS_GROUPS[1];openBhsItem(g.items[0],bhsKey(g.id,g.items[0].id),g.id);})()'); await sleep(700);
+  eq('wersy oznaczone literkami', await p.ev('document.querySelectorAll("#b-itemScroll .bhs-rh").length'), 4);
+  eq('schemat rymu', await p.ev('Array.prototype.map.call(document.querySelectorAll("#b-itemScroll .bhs-rh"),function(e){return e.textContent}).join("")'), 'abab');
+  eq('legenda pembayang/maksud', await p.ev('!!document.querySelector("#b-itemScroll .bhs-legend")'), 'true');
+  await p.ev('document.getElementById("bThemeBtn").click()'); await sleep(500);
+  eq('ciemny motyw Bahasa', await p.ev('getComputedStyle(document.body).backgroundColor'), 'rgb(9, 21, 15)');
+  eq('literka rymu czytelna w ciemnym', await p.ev('(function(){var e=document.querySelector(".bhs-rh-a");return getComputedStyle(e).backgroundColor+" "+getComputedStyle(e).color})()'), 'rgb(99, 214, 160) rgb(8, 21, 14)');
+  await p.ev('document.getElementById("bThemeBtn").click()'); await sleep(400);
+  await p.ev('document.getElementById("bBackItem").click()'); await sleep(500);
+  await p.ev('document.getElementById("bnIslam").click()'); await sleep(500);
+  eq('Islam ma inne tlo (sekcje sie roznia)', await p.ev('getComputedStyle(document.body).backgroundColor'), 'rgb(244, 239, 230)');
 
   const errs = p.errors();
   if (errs.length) errs.forEach(e => fail('blad konsoli: ' + e)); else ok('brak bledow w konsoli');

@@ -5,7 +5,7 @@
    STATE & STORAGE (versioned)
 ══════════════════════════════ */
 var LS_KEY='mdv4',LS_LEGACY='mdv3',DATA_VER=1;
-var DEF={v:DATA_VER,sect:'islam',lang:'pl',theme:'light',scale:'1',cityId:'krakow',sortReversed:false,engLevel:'b1',pvVer:'2',bhsGroup:'twist',bhsTry:{},done:{},lastEng:null,act:{},bestStreak:0,prayers:{},seenWiggle:false,milestones:{},lastExport:0,wakeLock:false,saverDay:''};
+var DEF={v:DATA_VER,sect:'islam',lang:'pl',theme:'light',scale:'1',cityId:'krakow',sortReversed:false,engLevel:'b1',pvVer:'2',bhsGroup:'twist',bhsLvl:0,bhsInfo:0,bhsTry:{},done:{},lastEng:null,act:{},bestStreak:0,prayers:{},seenWiggle:false,milestones:{},lastExport:0,wakeLock:false,saverDay:''};
 function pick(v,allowed,fallback){v=String(v);return allowed.indexOf(v)>-1?v:fallback;}
 function sanitizeState(s){
   s=(s&&typeof s==='object')?s:{};
@@ -17,6 +17,8 @@ function sanitizeState(s){
   st.pvVer=pick(st.pvVer,['2','3','4'],'2');
   st.sect=pick(st.sect,['islam','eng','wed','bhs'],'islam');
   st.bhsGroup=pick(st.bhsGroup,['twist','pantun','idiom'],'twist');
+  st.bhsLvl=(st.bhsLvl===1||st.bhsLvl===2||st.bhsLvl===3)?st.bhsLvl:0;
+  st.bhsInfo=st.bhsInfo?1:0;
   if(!st.bhsTry||typeof st.bhsTry!=='object'||Array.isArray(st.bhsTry))st.bhsTry={};
   if(typeof st.cityId!=='string')st.cityId='krakow';
   if(!st.done||typeof st.done!=='object'||Array.isArray(st.done))st.done={};
