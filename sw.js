@@ -1,5 +1,5 @@
 /* Moja Droga — Service Worker (auto-update, offline) */
-const CACHE = 'moja-droga-v27';
+const CACHE = 'moja-droga-v28';
 const CORE = [
   './',
   './index.html',
