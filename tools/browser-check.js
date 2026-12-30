@@ -44,7 +44,7 @@ const server = http.createServer((req, res) => {
 
   console.log('· widok telefonu 390x844');
   eq('viewport', await p.ev('innerWidth+"x"+innerHeight'), '390x844');
-  eq('przyciski dolnej nawigacji (Islam, Angielski, Wedding, Bahasa)', await p.ev('document.querySelectorAll(".bnav-btn").length'), 4);
+  eq('przyciski dolnej nawigacji (Islam, Wedding, Bahasa)', await p.ev('document.querySelectorAll(".bnav-btn").length'), 3);
   eq('Islam startuje', await p.ev('document.getElementById("i-entryList").children.length>0'), 'true');
 
   console.log('· Wedding');
@@ -77,8 +77,6 @@ async function phase2(p, browser) {
   console.log('· pozostale sekcje i powrot');
   await p.ev('document.getElementById("bnIslam").click()'); await sleep(500);
   eq('Islam', await p.ev('document.querySelector(".view.active").id'), 'vi-home');
-  await p.ev('document.getElementById("bnEng").click()'); await sleep(500);
-  eq('Angielski', await p.ev('document.querySelector(".view.active").id'), 've-home');
   await p.ev('document.getElementById("bnWed").click()'); await sleep(400);
   await p.goto(PAGE); await sleep(3500);
   eq('po przeladowaniu wraca na Wedding', await p.ev('document.querySelector(".view.active").id'), 'vw-home');

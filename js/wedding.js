@@ -97,7 +97,7 @@ function speakWed(slow,btn){
   var pill=document.getElementById('wSzPill');
   if(pill)pill.querySelectorAll('.sz-btn').forEach(function(b){b.addEventListener('click',function(){ST.scale=b.dataset.sc;save();applyScale();});});
 })();
-/* Dolna nawigacja (Islam / Angielski / Wedding) podlaczana jest w js/app.js — wireNav(). */
+/* Dolna nawigacja (Islam / Wedding / Bahasa) podlaczana jest w js/app.js — wireNav(). */
 
 
 

@@ -113,15 +113,14 @@ console.log('test/compat.js — nowy JS na starszym HTML (stany z cache)');
 console.log('  HTML bez nowych elementow: ' + NEW_IDS.join(', '));
 
 const p1 = runPass(null, 'stan bez zapisu (pierwsze uruchomienie)');
-const p2 = runPass({ v: 1, sect: 'eng', lang: 'pl', theme: 'light', scale: '1', done: {} }, 'stan z sect=eng');
+const p2 = runPass({ v: 1, sect: 'eng', lang: 'pl', theme: 'light', scale: '1', done: {} }, 'stary stan z sect=eng — powrót do Islamu');
 const p3 = runPass({ v: 1, sect: 'wed', lang: 'pl', theme: 'light', scale: '1', done: { wed_0: true } }, 'stan z sect=wed');
 const p4 = runPass({ v: 1, sect: 'bhs', lang: 'pl', theme: 'light', scale: '1', done: {} }, 'stan z sect=bhs');
 
-/* start musi wybrac widok, ktory istnieje: sect=eng → ve-home, sect=wed → vi-home (bezpieczny powrot) */
-[[p1, 'vi-home', 'bez zapisu'], [p2, 've-home', 'sect=eng'], [p3, 'vi-home', 'sect=wed'], [p4, 'vi-home', 'sect=bhs']].forEach(pair => {
+/* stare sect=eng i nieznane wartości muszą wrócić do widoku Islamu */
+[[p1, 'vi-home', 'bez zapisu'], [p2, 'vi-home', 'stare sect=eng'], [p3, 'vi-home', 'sect=wed'], [p4, 'vi-home', 'sect=bhs']].forEach(pair => {
   var p = pair[0], want = pair[1], lbl = pair[2];
-  const got = (p.byId.get('vi-home') && p.byId.get('vi-home').classList.contains('active')) ? 'vi-home'
-    : ((p.byId.get('ve-home') && p.byId.get('ve-home').classList.contains('active')) ? 've-home' : 'brak');
+  const got = (p.byId.get('vi-home') && p.byId.get('vi-home').classList.contains('active')) ? 'vi-home' : 'brak';
   if (got === want) ok('[' + lbl + '] start na istniejacym widoku: ' + got);
   else fail('[' + lbl + '] oczekiwano ' + want + ', a aktywny jest ' + got);
 });
@@ -152,7 +151,7 @@ try {
   ok('showV("vb-home") bezpieczne przy braku tego widoku');
 } catch (e) { fail('showV("vb-home") rzuca wyjatek: ' + e.message); }
 
-/* dolna nawigacja: brak przycisku Wedding nie moze zablokowac Islam/Angielski */
+/* dolna nawigacja: trzy sekcje mają być dostępne bez starych przycisków */
 const navSrc = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
 ['navGo', 'wireNav'].forEach(n => {
   if (navSrc.indexOf('function ' + n) === -1) fail('brak funkcji ' + n + '() w js/app.js (ochrona nawigacji)');

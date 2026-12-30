@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Moja Droga">
-<meta name="description" content="Moja Droga — notatnik drogi w islamie (godziny modlitw, wudu, modlitwa krok po kroku) oraz ścieżka nauki angielskiego B1–B2. Działa offline (PWA).">
+<meta name="description" content="Moja Droga — notatnik drogi w islamie (godziny modlitw, wudu, modlitwa krok po kroku), przygotowania do wesela oraz Bahasa Indonesia. Działa offline (PWA).">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -114,57 +114,7 @@
   <div class="pscroll" id="i-prayerScroll"></div>
 </div>
 
-<!-- ════════════════════════════
-     ENGLISH VIEWS
-════════════════════════════ -->
-<div class="view" id="ve-home">
-  <div class="top-bar">
-    <button class="lang-btn" id="eLangBtn" type="button">EN</button>
-    <div class="tb-right">
-      <div class="pill" id="eSzPill">
-        <button class="sz-btn" data-sc="0.85">A</button>
-        <button class="sz-btn" data-sc="1">A</button>
-        <button class="sz-btn" data-sc="1.2">A</button>
-      </div>
-      <button class="icon-btn" id="eThemeBtn" aria-label="Motyw / Theme">🌓</button>
-      <button class="icon-btn" id="eSettingsBtn" aria-label="Ustawienia / Settings">⚙</button>
-    </div>
-  </div>
-  <div class="home-hdr">
-    <h1 class="home-title" id="e-homeTitle">Moja Droga</h1>
-    <p class="home-sub" id="e-homeSub"></p>
-  </div>
-  <div id="e-contWrap"></div>
-  <div class="stats-bar">
-    <div class="s-cell"><div class="s-val" id="eStB1">—</div><div class="s-lbl" id="eLblB1">—</div></div>
-    <div class="s-div"></div>
-    <div class="s-cell"><div class="s-val" id="eStB2">—</div><div class="s-lbl" id="eLblB2">—</div></div>
-    <div class="s-div"></div>
-    <div class="s-cell" id="eCellAll"><div class="s-ring"><svg viewBox="0 0 38 38" aria-hidden="true"><circle class="ring-bg" cx="19" cy="19" r="16"/><circle class="ring-fg" id="eRingFg" cx="19" cy="19" r="16"/></svg><div class="s-val" id="eStAll">—</div></div><div class="s-lbl" id="eLblAll">—</div></div>
-  </div>
-  <div class="tab-bar">
-    <button class="tab-btn on" id="tabB1">B1</button>
-    <button class="tab-btn" id="tabB2">B2</button>
-  </div>
-  <div class="entry-list" id="e-topicList"></div>
-</div>
 
-<div class="view" id="ve-topic">
-  <div class="sub-top">
-    <button class="back-btn" id="eBackTopic" aria-label="Wstecz / Back">‹</button>
-    <span class="sub-ttl" id="e-topicTitle"></span>
-  </div>
-  <div class="entry-list" id="e-itemList"></div>
-</div>
-
-<div class="view" id="ve-item">
-  <div class="sub-top">
-    <button class="back-btn" id="eBackItem" aria-label="Wstecz / Back">‹</button>
-    <span class="sub-ttl" id="e-itemTopTtl"></span>
-  </div>
-  <div class="pbar"><i id="pbarItem"></i></div>
-  <div class="id-scroll" id="e-itemScroll"></div>
-</div>
 
 <!-- ════════════════════════════
      WEDDING VIEW
@@ -252,10 +202,6 @@
     <span class="bnav-ico">☪️</span>
     <span class="bnav-lbl">Islam</span>
   </button>
-  <button class="bnav-btn" id="bnEng">
-    <span class="bnav-ico">🇬🇧</span>
-    <span class="bnav-lbl" id="bnEngLbl">Angielski</span>
-  </button>
   <button class="bnav-btn" id="bnWed">
     <span class="bnav-ico">💖</span>
     <span class="bnav-lbl">Wedding</span>
@@ -340,8 +286,6 @@
 <script src="js/state.js"></script>
 <script src="js/islam-data.js"></script>
 <script src="js/islam.js"></script>
-<script src="js/eng-data.js"></script>
-<script src="js/eng.js"></script>
 <script src="js/wedding.js"></script>
 <script src="js/bhs-data.js"></script>
 <script src="js/bhs.js"></script>

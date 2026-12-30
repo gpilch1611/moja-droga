@@ -141,7 +141,7 @@ function syncAbout(){
   var v=document.createElement('div');
   v.textContent=it('aboutVer')+': v'+(APP_VER||'—');
   var c=document.createElement('div');
-  c.textContent=it('aboutContent').replace('{n}',ENTRIES.length).replace('{t}',TOPICS.length).replace('{b}',typeof BHS_TOTAL!=='undefined'?BHS_TOTAL:0);
+  c.textContent=it('aboutContent').replace('{n}',ENTRIES.length).replace('{b}',typeof BHS_TOTAL!=='undefined'?BHS_TOTAL:0);
   var a=document.createElement('a');
   a.href='https://github.com/gpilch1611/moja-droga';
   a.target='_blank';a.rel='noopener';a.textContent=it('aboutRepo');
@@ -214,33 +214,13 @@ document.addEventListener('keydown',function(e){
   var t=e.target;
   if(t&&/^(input|textarea|select)$/i.test(t.tagName))return;
   if(e.key==='1'){document.getElementById('bnIslam').click();}
-  else if(e.key==='2'){document.getElementById('bnEng').click();}
-  else if(e.key==='3'){var bw=document.getElementById('bnWed');if(bw)bw.click();}
-  else if(e.key==='4'){var bb=document.getElementById('bnBhs');if(bb)bb.click();}
+  else if(e.key==='2'){var bw=document.getElementById('bnWed');if(bw)bw.click();}
+  else if(e.key==='3'){var bb=document.getElementById('bnBhs');if(bb)bb.click();}
   else if(e.key==='ArrowLeft'){
     var b=document.querySelector('.view.active .back-btn');
     if(b){e.preventDefault();b.click();}
   }
 });
-
-/* ══════════════════════════════
-   GLEBSZE LINKI: ?go=eng&topic=<id>&lv=b1|b2
-══════════════════════════════ */
-(function(){
-  try{
-    var q=new URLSearchParams(location.search),tp=q.get('topic');
-    if(!tp)return;
-    var lv=String(q.get('lv')||'').toLowerCase();
-    if(lv==='b1'||lv==='b2'){ST.engLevel=lv;save();}
-    setTimeout(function(){
-      var be=document.getElementById('bnEng');
-      if(be)be.click();
-      var found=null;
-      TOPICS.forEach(function(t){if(t.id===tp)found=t;});
-      if(found&&typeof openEngTopic==='function')openEngTopic(found.id);
-    },80);
-  }catch(e){}
-})();
 
 /* ══════════════════════════════
    SYNCHRONIZACJA CYKLICZNA

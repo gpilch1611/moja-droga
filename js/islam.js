@@ -218,12 +218,11 @@ function openSettingsBase(){
   else if(isIos&&!standalone){iRow.style.display='';iLbl.textContent=it('installIos');iBtn.style.display='none';}
   else{iRow.style.display='none';}
   /* koniec podpowiedzi wiggle */
-  if(!ST.seenWiggle){ST.seenWiggle=true;save();['iSettingsBtn','eSettingsBtn','wSettingsBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.classList.remove('wig');});}
+  if(!ST.seenWiggle){ST.seenWiggle=true;save();['iSettingsBtn','wSettingsBtn','bSettingsBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.classList.remove('wig');});}
   if(typeof syncSettingsExtras==='function')syncSettingsExtras();
   document.getElementById('setOv').classList.add('open');
 }
 document.getElementById('iSettingsBtn').addEventListener('click',openSettingsBase);
-document.getElementById('eSettingsBtn').addEventListener('click',openSettingsBase);
 document.getElementById('closeSetBtn').addEventListener('click',function(){document.getElementById('setOv').classList.remove('open');});
 document.getElementById('setOv').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
 document.getElementById('wSettingsBtn')&&document.getElementById('wSettingsBtn').addEventListener('click',openSettingsBase);
@@ -285,7 +284,7 @@ document.getElementById('importFile').addEventListener('change',function(){
       save();
       applyTheme();applyScale();applySect();
       document.documentElement.setAttribute('lang',ST.lang);
-      showV(ST.sect==='eng'?'ve-home':'vi-home');
+      showV('vi-home');
       rerender();
       note.textContent=it('importOk');note.style.color='#3E8E5A';toast(it('importOk'),'ok');
     }catch(err){

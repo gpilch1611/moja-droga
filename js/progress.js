@@ -174,7 +174,7 @@ function setChk(el,done){
 function confetti(){
   if(reducedMotion())return;
   var box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
-  var colors=ST.sect==='eng'?['#3A6FC2','#6B9ED4','#6B4AC2','#9F82D8','#3E8E5A']:['#A9762F','#C9A24B','#3E8E5A','#C79A46','#8A6D3B'];
+  var colors=['#A9762F','#C9A24B','#3E8E5A','#C79A46','#8A6D3B'];
   for(var i=0;i<26;i++){
     var p=document.createElement('i');
     p.style.left=(Math.random()*100)+'vw';
@@ -188,15 +188,6 @@ function confetti(){
 }
 function checkDoneMilestones(){
   if(totalDone()>=100&&!ST.milestones.d100){ST.milestones.d100=1;save();toast(it('ms100'),'ok');confetti();}
-}
-function checkTopicComplete(){
-  if(!curEngTopic)return;
-  var lv=ST.engLevel,items=lv==='b1'?curEngTopic.b1:curEngTopic.b2;
-  if(!items||!items.length)return;
-  var all=true;
-  for(var i=0;i<items.length;i++){if(!ST.done[eKey(curEngTopic.id,lv,items[i])]){all=false;break;}}
-  var mk='tc_'+curEngTopic.id+'_'+lv;
-  if(all&&!ST.milestones[mk]){ST.milestones[mk]=1;save();toast(it('msAll'),'ok');confetti();}
 }
 
 /* ── HAPTYKA PRZELACZNIKOW ── */
@@ -234,7 +225,6 @@ function bindPbar(scrollId,barId){
   },{passive:true});
 }
 bindPbar('i-prayerScroll','pbarPrayer');
-bindPbar('e-itemScroll','pbarItem');
 
 /* ── PROFIL / STATYSTYKI ── */
 document.getElementById('iStatsBtn').addEventListener('click',function(){renderProfile();document.getElementById('profOv').classList.add('open');});

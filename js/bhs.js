@@ -189,7 +189,7 @@ function renderBhsList(){
     empty.textContent=bt('lvlEmpty');list.appendChild(empty);
   }
 }
-/* przelaczenie grupy z crossfade (jak B1/B2 w angielskim) */
+/* przelaczenie grupy z crossfade */
 function switchBhsGroup(gid){
   if(ST.bhsGroup===gid)return;
   ST.bhsGroup=gid;save();
